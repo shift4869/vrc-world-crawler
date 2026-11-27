@@ -19,11 +19,12 @@ class FetcherBase(ABC):
     cache_path = Path("./cache/")
 
     def __init__(self, config_path: Path, is_debug: bool = False) -> None:
-        logger.info("Fetcher init -> start")
+        class_name = self.__class__.__name__
+        logger.info(f"{class_name} init -> start")
         self.is_debug = is_debug
         self.config_dict = orjson.loads(config_path.read_bytes())
         self.cache_path.mkdir(parents=True, exist_ok=True)
-        logger.info("Fetcher init -> done")
+        logger.info(f"{class_name} init -> done")
 
     def _get_client(self) -> httpx.Client:
         """headers と cookies を設定したクライアントを返す
@@ -94,8 +95,9 @@ class FetcherBase(ABC):
         Returns:
             list[FetchedInfo]: 最終的な返り値としての FetchedInfo リスト
         """
-        logger.info("Fetcher fetch -> start")
-        logger.info("Fetching -> start")
+        class_name = self.__class__.__name__
+        logger.info(f"{class_name} fetch -> start")
+        logger.info(f"{class_name} fetching -> start")
         fetched_info_list = []
         fetched_dict_list = []
         if self.is_debug:
@@ -106,12 +108,12 @@ class FetcherBase(ABC):
             fetched_dict_list = self._fetch(target_url_list)
             cache_filename = "favorites_world_" + datetime.now().strftime("%Y%m%d%H%M%S") + ".json"
             (self.cache_path / cache_filename).write_bytes(orjson.dumps(fetched_dict_list, option=orjson.OPT_INDENT_2))
-        logger.info("Fetching -> done")
+        logger.info(f"{class_name} fetching -> done")
 
-        logger.info("Create FetchedInfo -> start")
+        logger.info(f"{class_name} create FetchedInfo -> start")
         fetched_info_list = self._create_fetched_info(fetched_dict_list)
-        logger.info("Create FetchedInfo -> done")
-        logger.info("Fetcher fetch -> done")
+        logger.info(f"{class_name} create FetchedInfo -> done")
+        logger.info(f"{class_name} fetch -> done")
         return fetched_info_list
 
 

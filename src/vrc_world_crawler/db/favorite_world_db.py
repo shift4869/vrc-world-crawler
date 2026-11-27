@@ -1,17 +1,17 @@
-from logging import INFO, getLogger
+# from logging import INFO, getLogger
 
 from sqlalchemy import and_
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.orm.exc import NoResultFound
 
-from vrc_world_crawler.db.base import Base
+from vrc_world_crawler.db.base import Base1
 from vrc_world_crawler.db.model import FavoriteWorld
 
-logger = getLogger(__name__)
-logger.setLevel(INFO)
+# logger = getLogger(__name__)
+# logger.setLevel(INFO)
 
 
-class FavoriteWorldDB(Base):
+class FavoriteWorldDB(Base1):
     def __init__(self, db_path: str = "vrc.db"):
         super().__init__(db_path)
 
@@ -87,7 +87,7 @@ class FavoriteWorldDB(Base):
                 except NoResultFound:
                     # INSERT
                     session.add(r)
-                    logger.info(f"Add World: {r.world_name}")
+                    # logger.info(f"Add World: {r.world_name}")
                     result.append(0)
                 else:
                     # UPDATE
@@ -136,8 +136,8 @@ class FavoriteWorldDB(Base):
                             p.is_favorited = r.is_favorited
                             p.release_status = r.release_status
                             p.registered_at = r.registered_at
-                            msg = f"release_status from '{p.release_status}' to '{r.release_status}'"
-                            logger.info(f"Change {msg}, World: {p.world_name}")
+                            # msg = f"release_status from '{p.release_status}' to '{r.release_status}'"
+                            # logger.info(f"Change {msg}, World: {p.world_name}")
                         result.append(1)
                 else:
                     try:
@@ -151,7 +151,7 @@ class FavoriteWorldDB(Base):
                     except NoResultFound:
                         # INSERT
                         session.add(r)
-                        logger.info(f"Add World: {r.world_name}")
+                        # logger.info(f"Add World: {r.world_name}")
                         result.append(0)
                     else:
                         # UPDATE

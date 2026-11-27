@@ -212,7 +212,7 @@ class FetchedInfo:
         if db:
             r = db.select_from_world_id(world_id)
             if (not r) and ("favoriteId" in fetched_dict):
-                if fetched_dict["favoriteId"] != "手動登録":
+                if "登録" not in fetched_dict["favoriteId"]:
                     r = db.select_from_favorite_id(fetched_dict["favoriteId"])
             if r:
                 for key, value in zip(perfect_keys, r.to_dict().values()):

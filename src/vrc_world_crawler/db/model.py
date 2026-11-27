@@ -3,10 +3,11 @@ from typing import Self
 from sqlalchemy import Boolean, Column, Integer, String, create_engine
 from sqlalchemy.orm import Session, declarative_base
 
-Base = declarative_base()
+Base1 = declarative_base()
+Base2 = declarative_base()
 
 
-class FavoriteWorld(Base):
+class FavoriteWorld(Base1):
     """FavoriteWorldモデル"""
 
     __tablename__ = "FavoriteWorld"
@@ -171,9 +172,112 @@ class FavoriteWorld(Base):
         }
 
 
+class ExternalLink(Base2):
+    """外部リンクモデル
+    [id] INTEGER NOT NULL UNIQUE,
+    [tweet_id] TEXT NOT NULL,
+    [tweet_text] TEXT,
+    [tweet_via] TEXT,
+    [tweet_url] TEXT NOT NULL,
+    [external_link_url] TEXT NOT NULL,
+    [external_link_type] TEXT,
+    [created_at] TEXT NOT NULL,
+    [appeared_at] TEXT NOT NULL,
+    [registered_at] TEXT NOT NULL,
+    PRIMARY KEY([id])
+    """
+
+    __tablename__ = "ExternalLink"
+
+    id = Column(Integer, primary_key=True)
+    tweet_id = Column(String(256), nullable=False, unique=True)
+    tweet_text = Column(String(256))
+    tweet_via = Column(String(256))
+    tweet_url = Column(String(256), nullable=False)
+    external_link_url = Column(String(256), nullable=False)
+    external_link_type = Column(String(256))
+    created_at = Column(String(256), nullable=False)
+    appeared_at = Column(String(256), nullable=False)
+    registered_at = Column(String(256), nullable=False)
+
+    def __init__(
+        self,
+        tweet_id: str,
+        tweet_text: str,
+        tweet_via: str,
+        tweet_url: str,
+        external_link_url: str,
+        external_link_type: str,
+        created_at: str,
+        appeared_at: str,
+        registered_at: str,
+    ):
+        # self.id = id
+        self.tweet_id = tweet_id
+        self.tweet_text = tweet_text
+        self.tweet_via = tweet_via
+        self.tweet_url = tweet_url
+        self.external_link_url = external_link_url
+        self.external_link_type = external_link_type
+        self.created_at = created_at
+        self.appeared_at = appeared_at
+        self.registered_at = registered_at
+
+    @classmethod
+    def create(self, args_dict: dict) -> Self:
+        match args_dict:
+            case {
+                "tweet_id": tweet_id,
+                "tweet_text": tweet_text,
+                "tweet_via": tweet_via,
+                "tweet_url": tweet_url,
+                "external_link_url": external_link_url,
+                "external_link_type": external_link_type,
+                "created_at": created_at,
+                "appeared_at": appeared_at,
+                "registered_at": registered_at,
+            }:
+                return ExternalLink(
+                    tweet_id,
+                    tweet_text,
+                    tweet_via,
+                    tweet_url,
+                    external_link_url,
+                    external_link_type,
+                    created_at,
+                    appeared_at,
+                    registered_at,
+                )
+            case _:
+                raise ValueError("Unmatch args_dict.")
+
+    def __repr__(self):
+        return f"<ExternalLink(external_link_url='{self.external_link_url}')>"
+
+    def __eq__(self, other):
+        return (
+            isinstance(other, ExternalLink)
+            and other.external_link_url == self.external_link_url
+            and other.tweet_id == self.tweet_id
+        )
+
+    def to_dict(self) -> dict:
+        return {
+            "tweet_id": self.tweet_id,
+            "tweet_text": self.tweet_text,
+            "tweet_via": self.tweet_via,
+            "tweet_url": self.tweet_url,
+            "external_link_url": self.external_link_url,
+            "external_link_type": self.external_link_type,
+            "created_at": self.created_at,
+            "appeared_at": self.appeared_at,
+            "registered_at": self.registered_at,
+        }
+
+
 if __name__ == "__main__":
     engine = create_engine(f"sqlite:///:memory:", echo=True)
-    Base.metadata.create_all(engine)
+    Base1.metadata.create_all(engine)
 
     session = Session(engine)
     result = session.query(FavoriteWorld).all()
